@@ -987,11 +987,16 @@ a black box's decision threshold adds a constant to its log-odds (`common/thresh
 and leaves the gradient of the log-odds alone.
 
 - Linear toy (`common/toy.py`: a logistic regression with weights 2.64 and 0.87), one
-  confident negative: standard LIME's coefficients grow 3.8-fold at threshold 0.1 and
-  10.7-fold at 0.01; Logit-LIME reports the weights each time. LIME's direction stays
+  confident negative: standard LIME's coefficients grow 4.3-fold at threshold 0.1 and
+  10.9-fold at 0.01; Logit-LIME reports the weights each time. (3.8 and 10.7 until
+  2026-11-27, read at the nearest threshold of the sweep rather than at 0.1 and 0.01.) LIME's direction stays
   right (ratio 0.31 to 0.32 against 0.33): its slope is the neighbourhood's mean of
   p(1-p) times the weights, so its size mixes the contribution with where the threshold is.
-- Along the query line at threshold 0.01 LIME's size changes by 0.012x to 26x. Logit-LIME
+- Two explanations cannot be compared across the move (`figures/fig_threshold_compare.py`):
+  for a confident negative A and a confident positive B, LIME's x0 coefficient is 7.0
+  times larger at B as trained and 33 times larger at A at threshold 0.01, reversing at
+  0.17; as trained, x1 at B outranks x0 at A. Logit-LIME reports the weights at both.
+- Along the query line at threshold 0.01 LIME's size changes by 0.011x to 27x. Logit-LIME
   by 0.94x to 1.00x, leaving 1 only where the shifted probabilities pass its clip.
 - Curved toy (QDA, quadratic log-odds; `figures/fig_threshold_curved.py`): the gradient at
   the query point is (8.9, 4.6). Standard LIME ranks x1 first at threshold 0.99 and x0

@@ -61,6 +61,10 @@ norms = {label: np.array([[np.linalg.norm(explain(threshold.at_threshold(clf, t)
                            for t in SWEEP] for point in qs]) for label in SURROGATES}
 mid = int(np.argmin(np.abs(SWEEP - 0.5)))
 fold = {label: n/n[:, [mid]] for label, n in norms.items()}
+at_each = {t: [explain(boxes[t], point) for point in qs] for t in THRESHOLDS}
+fold_at = {label: {t: np.array([np.linalg.norm(after[label][0])/np.linalg.norm(before[label][0])
+                                for after, before in zip(at_each[t], at_each[0.5])])
+                   for t in THRESHOLDS} for label in SURROGATES}
 
 
 def along(s):
@@ -269,7 +273,6 @@ fig.savefig(paths.fig('fig_threshold_sweep.pdf'))
 fig.savefig(paths.fig('fig_threshold_sweep.png'))
 
 # ------------------------------------------------------------ the numbers the text quotes
-at = {t: int(np.argmin(np.abs(SWEEP - t))) for t in THRESHOLDS}
 readings = {
     'toy': toy.LINEAR, 'query_index': QUERY_INDEX, 'truth': truth.tolist(),
     'ratio_truth': float(truth[1]/truth[0]),
@@ -285,10 +288,9 @@ readings = {
     'cosine_with_truth': {label: {str(t): cosine(fits[t][label][0], truth) for t in THRESHOLDS}
                           for label in SURROGATES},
     'standard_claims_at_q': {str(t): fits[t]['standard'][1] for t in THRESHOLDS},
-    'fold_at_q': {label: {str(t): float(fold[label][QUERY_INDEX, at[t]]) for t in THRESHOLDS}
+    'fold_at_q': {label: {str(t): float(fold_at[label][t][QUERY_INDEX]) for t in THRESHOLDS}
                   for label in SURROGATES},
-    'fold_over_points': {label: {str(t): [float(fold[label][:, at[t]].min()),
-                                          float(fold[label][:, at[t]].max())]
+    'fold_over_points': {label: {str(t): [float(fold_at[label][t].min()), float(fold_at[label][t].max())]
                                  for t in THRESHOLDS} for label in SURROGATES},
     'span_over_thresholds_at_q': {label: float(norms[label][QUERY_INDEX].max()
                                                / norms[label][QUERY_INDEX].min())
