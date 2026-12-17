@@ -1,0 +1,263 @@
+{
+ "datasets": {
+  "Banknote": {
+   "n": 1372,
+   "d": 4,
+   "categorical": 0,
+   "accuracy": 0.9912536443148688,
+   "positive_share": 0.4446064139941691
+  },
+  "Breast cancer": {
+   "n": 569,
+   "d": 30,
+   "categorical": 0,
+   "accuracy": 0.986013986013986,
+   "positive_share": 0.37258347978910367
+  },
+  "Iris": {
+   "n": 150,
+   "d": 4,
+   "categorical": 0,
+   "accuracy": 1.0,
+   "positive_share": 0.3333333333333333
+  },
+  "Pima": {
+   "n": 768,
+   "d": 8,
+   "categorical": 0,
+   "accuracy": 0.78125,
+   "positive_share": 0.3489583333333333
+  },
+  "Spambase": {
+   "n": 4601,
+   "d": 57,
+   "categorical": 0,
+   "accuracy": 0.9331016507384883,
+   "positive_share": 0.39404477287546186
+  },
+  "Adult": {
+   "n": 6000,
+   "d": 14,
+   "categorical": 8,
+   "accuracy": 0.8373333333333334,
+   "positive_share": 0.24766666666666667
+  },
+  "Banking": {
+   "n": 6000,
+   "d": 16,
+   "categorical": 9,
+   "accuracy": 0.9046666666666666,
+   "positive_share": 0.11666666666666667
+  },
+  "Heart disease": {
+   "n": 296,
+   "d": 13,
+   "categorical": 7,
+   "accuracy": 0.8108108108108109,
+   "positive_share": 0.4594594594594595
+  },
+  "German credit": {
+   "n": 1000,
+   "d": 20,
+   "categorical": 13,
+   "accuracy": 0.752,
+   "positive_share": 0.3
+  },
+  "Titanic": {
+   "n": 1043,
+   "d": 7,
+   "categorical": 2,
+   "accuracy": 0.7701149425287356,
+   "positive_share": 0.4074784276126558
+  },
+  "Haberman": {
+   "n": 306,
+   "d": 3,
+   "categorical": 0,
+   "accuracy": 0.7532467532467533,
+   "positive_share": 0.2647058823529412
+  }
+ },
+ "rank_mean": {
+  "False/False/log-odds": 0.995,
+  "False/False/probability": 0.984,
+  "False/True/log-odds": 0.771,
+  "False/True/probability": 0.765,
+  "True/False/log-odds": 0.849,
+  "True/False/probability": 0.852,
+  "True/True/log-odds": 0.764,
+  "True/True/probability": 0.742
+ },
+ "rank_range": {
+  "False/False/log-odds": [
+   0.986,
+   1.0
+  ],
+  "False/False/probability": [
+   0.955,
+   0.997
+  ],
+  "False/True/log-odds": [
+   0.561,
+   0.881
+  ],
+  "False/True/probability": [
+   0.584,
+   0.869
+  ],
+  "True/False/log-odds": [
+   0.748,
+   0.92
+  ],
+  "True/False/probability": [
+   0.786,
+   0.916
+  ],
+  "True/True/log-odds": [
+   0.52,
+   0.877
+  ],
+  "True/True/probability": [
+   0.426,
+   0.862
+  ]
+ },
+ "rank_per_dataset": {
+  "Banknote/False/log-odds": 1.0,
+  "Banknote/False/probability": 0.996,
+  "Banknote/True/log-odds": 0.876,
+  "Banknote/True/probability": 0.868,
+  "Breast cancer/False/log-odds": 0.991,
+  "Breast cancer/False/probability": 0.979,
+  "Breast cancer/True/log-odds": 0.831,
+  "Breast cancer/True/probability": 0.821,
+  "Haberman/False/log-odds": 0.99,
+  "Haberman/False/probability": 0.99,
+  "Haberman/True/log-odds": 0.8,
+  "Haberman/True/probability": 0.8,
+  "Iris/False/log-odds": 1.0,
+  "Iris/False/probability": 0.989,
+  "Iris/True/log-odds": 0.679,
+  "Iris/True/probability": 0.647,
+  "Pima/False/log-odds": 1.0,
+  "Pima/False/probability": 0.997,
+  "Pima/True/log-odds": 0.881,
+  "Pima/True/probability": 0.869,
+  "Spambase/False/log-odds": 0.986,
+  "Spambase/False/probability": 0.955,
+  "Spambase/True/log-odds": 0.561,
+  "Spambase/True/probability": 0.584,
+  "Adult/False/log-odds": 0.822,
+  "Adult/False/probability": 0.786,
+  "Adult/True/log-odds": 0.52,
+  "Adult/True/probability": 0.426,
+  "Banking/False/log-odds": 0.748,
+  "Banking/False/probability": 0.802,
+  "Banking/True/log-odds": 0.715,
+  "Banking/True/probability": 0.715,
+  "German credit/False/log-odds": 0.846,
+  "German credit/False/probability": 0.851,
+  "German credit/True/log-odds": 0.829,
+  "German credit/True/probability": 0.846,
+  "Heart disease/False/log-odds": 0.909,
+  "Heart disease/False/probability": 0.905,
+  "Heart disease/True/log-odds": 0.877,
+  "Heart disease/True/probability": 0.862,
+  "Titanic/False/log-odds": 0.92,
+  "Titanic/False/probability": 0.916,
+  "Titanic/True/log-odds": 0.877,
+  "Titanic/True/probability": 0.861
+ },
+ "rank_numeric_features": {
+  "False/False/log-odds": 0.995,
+  "False/False/probability": 0.984,
+  "False/True/log-odds": 0.771,
+  "False/True/probability": 0.765,
+  "True/False/log-odds": 0.991,
+  "True/False/probability": 0.98,
+  "True/True/log-odds": 0.743,
+  "True/True/probability": 0.705
+ },
+ "rank_by_shift": {
+  "False/False/log-odds/0": 0.995,
+  "False/False/log-odds/10": 0.995,
+  "False/False/log-odds/100": 0.995,
+  "False/False/probability/0": 0.984,
+  "False/False/probability/10": 0.98,
+  "False/False/probability/100": 0.975,
+  "False/True/log-odds/0": 0.771,
+  "False/True/log-odds/10": 0.771,
+  "False/True/log-odds/100": 0.771,
+  "False/True/probability/0": 0.765,
+  "False/True/probability/10": 0.761,
+  "False/True/probability/100": 0.74,
+  "True/False/log-odds/0": 0.849,
+  "True/False/log-odds/10": 0.849,
+  "True/False/log-odds/100": 0.849,
+  "True/False/probability/0": 0.852,
+  "True/False/probability/10": 0.854,
+  "True/False/probability/100": 0.847,
+  "True/True/log-odds/0": 0.764,
+  "True/True/log-odds/10": 0.764,
+  "True/True/log-odds/100": 0.764,
+  "True/True/probability/0": 0.742,
+  "True/True/probability/10": 0.715,
+  "True/True/probability/100": 0.685
+ },
+ "size_mean": {
+  "False/log-odds": {
+   "0": 1.0,
+   "10": 1.0,
+   "100": 1.0
+  },
+  "False/probability": {
+   "0": 1.0,
+   "10": 0.476,
+   "100": 0.201
+  },
+  "True/log-odds": {
+   "0": 1.0,
+   "10": 1.0,
+   "100": 1.0
+  },
+  "True/probability": {
+   "0": 1.0,
+   "10": 0.564,
+   "100": 0.293
+  }
+ },
+ "size_range": {
+  "False/log-odds/10": [
+   1.0,
+   1.0
+  ],
+  "False/log-odds/100": [
+   1.0,
+   1.0
+  ],
+  "False/probability/10": [
+   0.185,
+   0.844
+  ],
+  "False/probability/100": [
+   0.02,
+   0.636
+  ],
+  "True/log-odds/10": [
+   1.0,
+   1.0
+  ],
+  "True/log-odds/100": [
+   1.0,
+   1.0
+  ],
+  "True/probability/10": [
+   0.229,
+   0.917
+  ],
+  "True/probability/100": [
+   0.031,
+   0.758
+  ]
+ }
+}

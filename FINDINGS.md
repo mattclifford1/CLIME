@@ -1026,6 +1026,19 @@ and leaves the gradient of the log-odds alone.
 The toy examples are collected in `papers/Logit-LIME-motivation-example`, a standalone
 motivation built from the same figures.
 
+### Binning against the target (2026-12-17, exploratory)
+
+`sweeps/sweep_binning.py`, `figures/fig_binning.py`, `results/binning_readings.json`. The official
+`lime` package on logistic regressions, 11 datasets, 50 test points each, scored by rank correlation
+with the model's own log-odds terms (the truth of Rahnama et al. 2024).
+
+- Numeric features only (6 datasets): raw features 0.984 on the probability and 0.995 on the
+  log-odds; binned, LIME's default, 0.765 and 0.771. Binning costs the ranking and the target hardly matters to it.
+- With categorical features (5 datasets): 0.85 on either target raw, 0.74 and 0.76 binned, where
+  Rahnama et al. report 0.01 over their 14. Their numeric features alone score 0.98 and 0.99 raw.
+- Shifting the log-odds by log 10 and log 100 cuts the probability explanation to 0.48 and 0.20 of its
+  size (raw) or 0.56 and 0.29 (binned). The log-odds explanation does not move, binned or not.
+
 ## 5. Thread 3 — aLIMEgn
 
 Framing note from June 2024. **Coded and run on 2026-09-12/13, rerun from an empty cache
