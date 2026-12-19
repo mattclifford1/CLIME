@@ -1,0 +1,13 @@
+configuration,variant,points,lime package agreement,own-bin share
+"Gaussian, means at ±1","raw, around query (CIKM LIME)",100,1.0,0.4592925900539913
+"Gaussian, means at ±1","bins, around query",100,1.0,0.7560403085228558
+"Gaussian, means at ±1","bins, from data (lime default)",100,1.0,0.9944469991449748
+Breast Cancer,"raw, around query (CIKM LIME)",100,0.9915755448366539,0.10480221293699017
+Breast Cancer,"bins, around query",100,0.9915755448366539,0.4482553220123537
+Breast Cancer,"bins, from data (lime default)",100,0.9915755448366539,0.7721793602779772
+Banknote Authentication,"raw, around query (CIKM LIME)",100,0.9991223614634048,0.4268347383812761
+Banknote Authentication,"bins, around query",100,0.9991223614634048,0.45974258278840796
+Banknote Authentication,"bins, from data (lime default)",100,0.9991223614634048,0.9401684650462481
+Pima Indian Diabetes,"raw, around query (CIKM LIME)",100,0.990688236823743,0.33146882096457886
+Pima Indian Diabetes,"bins, around query",100,0.990688236823743,0.7536129873484214
+Pima Indian Diabetes,"bins, from data (lime default)",100,0.990688236823743,0.9639369606698763

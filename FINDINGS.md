@@ -1039,6 +1039,22 @@ with the model's own log-odds terms (the truth of Rahnama et al. 2024).
 - Shifting the log-odds by log 10 and log 100 cuts the probability explanation to 0.48 and 0.20 of its
   size (raw) or 0.56 and 0.29 (binned). The log-odds explanation does not move, binned or not.
 
+### Binning against the CIKM experiment (2026-12-19, first check)
+
+`experiments/binning/run_switches.py`: the published CIKM setup (random forest, line between class
+means, four configurations, one seed) with the features (raw or quartile bins) and the sampling
+(around the query or from the data) switched separately, with and without class weights. Notes in
+`../papers/LIME-binning`.
+
+- The one-class sample comes from sampling around the query, not from the features: the rarer class
+  is under 1% of the sample at the ends of the line, and 18% or more at every query when sampled from the data.
+- Raw features sampled from the data score 0.96 at the ends of the line on the published score, against
+  0.81 for LIME and 0.94 for CLIME, and class weights then add nothing.
+- The lime package default (bins, sampled from the data) shows no CIKM effect: class weights move the
+  score by 0.02 at most, and fidelity is 0.86 at the ends and 0.76 in the middle.
+- With the default, 0.77 to 0.99 of a coefficient's variation across 100 test points is decided by its
+  own feature's bin (0.10 to 0.46 for raw features sampled around the query).
+
 ## 5. Thread 3 — aLIMEgn
 
 Framing note from June 2024. **Coded and run on 2026-09-12/13, rerun from an empty cache
