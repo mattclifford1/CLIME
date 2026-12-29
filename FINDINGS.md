@@ -1064,8 +1064,15 @@ At 200:20:
 - Sampled from the data, the sample is one-sided at every query for 43 to 46% of the models (MLP and
   SVM most, logistic regression and gradient boosting least). With a balanced reference set it is
   still one-sided at 36 to 37% of query points against 48 to 50% (`run_reference_control.py`).
-- CLIME is level with LIME (+0.002 ± 0.021); class weights lower the default's score by 0.067 ± 0.023,
-  on all 21 datasets.
+- The published score is 0.95 to 0.98 for every unweighted variant and cannot see the failure: among
+  the test points the model calls minority, the default's surrogate agrees with the model on 4% and
+  LIME on 14%.
+- Class weights raise those to 36% and 46%. Fidelity averaged over the model's two classes rises by
+  0.113 ± 0.032 for the default (20 of 21 datasets, none lower) and 0.143 ± 0.018 for LIME (all 21).
+  The published score falls by 0.067 ± 0.023 for the default; CLIME is level with LIME on it
+  (+0.002 ± 0.021). At 110:110 the weights add 0.015 to the default.
+- The class-wise scores leave out the 16% of query points whose model puts every test point in one
+  class, and the default's sample is exactly one class at 20% of query points.
 
 `check_garreau.py`: binned LIME on the 11 logistic regressions of `sweep_binning.py` against the gap
 between bin means that Garreau and von Luxburg's linear result predicts. Fitted to the log-odds:

@@ -141,11 +141,21 @@ def check_against_lime_package(clf, points, test_data, bins):
     return out
 
 
+def within_class(expl, clf, test_data, q):
+    '''locality-weighted fidelity among the test points the model puts in each class, and their mean'''
+    X = test_data['X']
+    f, agree, w = clf.predict(X), clf.predict(X) == expl.predict(X), costs.weights_based_on_distance(q, X)
+    rate = [float((agree*w)[f == c].sum()/w[f == c].sum()) if (f == c).any() else np.nan for c in (0, 1)]
+    return {'fidelity, model class 0': rate[0], 'fidelity, model class 1': rate[1],
+            'balanced fidelity, model classes': (rate[0] + rate[1])/2}
+
+
 def scores(expl, clf, test_data, q):
     local = kp.get_local_points(test_data, q, samples=1000)
     same = (clf.predict(np.atleast_2d(q))[0] == expl.sample_class)
     k = expl.kernel
     return {
+        **within_class(expl, clf, test_data, q),
         'fidelity, test set, local weights': fa.local_fidelity(expl, clf, test_data, q),
         'fidelity, test set': fa.fidelity(expl, clf, test_data),
         'balanced fidelity, test set': fa.bal_fidelity(expl, clf, test_data),

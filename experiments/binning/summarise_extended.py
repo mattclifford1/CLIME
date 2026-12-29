@@ -91,3 +91,25 @@ for setting in ('balanced', 'imbalanced'):
         print(f'{setting:10s} ends minus middle [{v}]: {g.mean():+.3f}, ends higher on {(g > 0.005).sum()}, lower on {(g < -0.005).sum()} of {len(g)}')
 f = rows[rows['part'] == 'test points'].groupby(['setting', 'variant', 'family'])['own-bin share'].mean().unstack('family')
 print(f.loc[(slice(None), ['raw, around query (CIKM LIME)', 'bins, around query', 'bins, from data (lime default)']), :].round(2).to_string())
+
+# fidelity within each of the model's classes, where the model puts test points in both
+both = rows.dropna(subset=['balanced fidelity, model classes'])
+print('query points whose test set has both model classes:',
+      (rows.groupby('setting')['balanced fidelity, model classes'].apply(lambda s: s.notna().mean())).round(3).to_dict())
+for column in ('balanced fidelity, model classes', 'fidelity, model class 0', 'fidelity, model class 1'):
+    t = both.groupby(['setting', 'variant', 'dataset'])[column].mean().groupby(['setting', 'variant']).mean().unstack(0)
+    print(column)
+    print(t.loc[list(NAMES)].round(3).to_string())
+d = both.groupby(['setting', 'variant', 'dataset'])['balanced fidelity, model classes'].mean()
+for a, b in (('raw, around query, class weights (CLIME)', 'raw, around query (CIKM LIME)'),
+             ('bins, from data, class weights', 'bins, from data (lime default)'),
+             ('raw, from data, class weights', 'raw, from data')):
+    for setting in ('balanced', 'imbalanced'):
+        diff = d[setting][a] - d[setting][b]
+        print(f'{setting:10s} balanced fidelity [{a}] minus [{b}]: {diff.mean():+.3f} +- {1.96*diff.std()/np.sqrt(len(diff)):.3f}, '
+              f'higher on {(diff > 0.005).sum()}, lower on {(diff < -0.005).sum()} of {len(diff)}')
+# the same, split by whether the default's sample is one-sided
+two = both[both['setting'] == 'imbalanced']
+for label, mask in (('sample one-sided', two['one-sided']), ('sample holds both classes', ~two['one-sided'])):
+    t = two[mask].groupby(['variant', 'dataset'])['balanced fidelity, model classes'].mean().groupby('variant').mean()
+    print(label, {v: round(float(t[v]), 3) for v in NAMES if v in t.index})
