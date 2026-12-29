@@ -1039,21 +1039,38 @@ with the model's own log-odds terms (the truth of Rahnama et al. 2024).
 - Shifting the log-odds by log 10 and log 100 cuts the probability explanation to 0.48 and 0.20 of its
   size (raw) or 0.56 and 0.29 (binned). The log-odds explanation does not move, binned or not.
 
-### Binning against the CIKM experiment (2026-12-19, first check)
+### Binning against the CIKM experiment (2026-12-19, replicated 2026-12-29)
 
-`experiments/binning/run_switches.py`: the published CIKM setup (random forest, line between class
-means, four configurations, one seed) with the features (raw or quartile bins) and the sampling
-(around the query or from the data) switched separately, with and without class weights. Notes in
-`../papers/LIME-binning`.
+`experiments/binning/`: the published CIKM protocol with the features (raw or quartile bins) and the
+sampling (around the query or from the data) switched separately, with and without class weights.
+`run_switches_extended.py` is the run to cite: 17 datasets at 110:110 and 21 at 200:20, six model
+families, five seeds, 1,140 models, none failed. `run_switches.py` is the first check on one seed and
+four configurations; three of its readings did not hold on the larger run. Notes in
+`../papers/LIME-binning`. Intervals are 1.96 standard errors over datasets.
 
-- The one-class sample comes from sampling around the query, not from the features: the rarer class
-  is under 1% of the sample at the ends of the line, and 18% or more at every query when sampled from the data.
-- Raw features sampled from the data score 0.96 at the ends of the line on the published score, against
-  0.81 for LIME and 0.94 for CLIME, and class weights then add nothing.
-- The lime package default (bins, sampled from the data) shows no CIKM effect: class weights move the
-  score by 0.02 at most, and fidelity is 0.86 at the ends and 0.76 in the middle.
-- With the default, 0.77 to 0.99 of a coefficient's variation across 100 test points is decided by its
-  own feature's bin (0.10 to 0.46 for raw features sampled around the query).
+At 110:110:
+- CLIME is 0.054 ± 0.021 above LIME at the ends of the line, higher on 16 of 17 datasets.
+- A class mix that changes along the line belongs to sampling around the query (5% of line points
+  one-sided, under 1% in one class). Sampled from the data no sample is one-sided.
+- Raw features sampled from the data are 0.059 ± 0.027 above LIME at the ends and level with CLIME
+  (+0.004 ± 0.019); class weights on top add 0.02.
+- The lime package default (bins, sampled from the data): class weights move the score by 0.008 ± 0.008,
+  and fidelity is 0.67 at the ends and 0.61 in the middle, lower in the middle on 15 of 17 datasets.
+- Sampled from the data, raw features are 0.18 ± 0.03 above bins at test points, on all 17.
+- With the default, 77% of a coefficient's variation across test points is decided by its own
+  feature's bin (50% with bins sampled around the query, 20% with raw features).
+
+At 200:20:
+- Sampled from the data, the sample is one-sided at every query for 43 to 46% of the models (MLP and
+  SVM most, logistic regression and gradient boosting least). With a balanced reference set it is
+  still one-sided at 36 to 37% of query points against 48 to 50% (`run_reference_control.py`).
+- CLIME is level with LIME (+0.002 ± 0.021); class weights lower the default's score by 0.067 ± 0.023,
+  on all 21 datasets.
+
+`check_garreau.py`: binned LIME on the 11 logistic regressions of `sweep_binning.py` against the gap
+between bin means that Garreau and von Luxburg's linear result predicts. Fitted to the log-odds:
+cosine 0.99, size ratio 0.99, rank 0.95, unchanged by a shift of log 100. Against the model's own
+terms the rank is 0.78, so most of the "cost of binning" above is the truth measuring another quantity.
 
 ## 5. Thread 3 — aLIMEgn
 

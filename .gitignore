@@ -145,3 +145,6 @@ experiments/logit_lime/results/shards/
 # per-job cache and logs of the extended CIKM experiments; results/*.csv are the record
 experiments/cikm_extended/results/raw/
 experiments/cikm_extended/logs/
+
+# per-job cache of the binning switches run; results/switches_extended.parquet is the record
+experiments/binning/results/raw_extended/

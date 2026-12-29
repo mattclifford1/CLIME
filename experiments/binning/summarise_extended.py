@@ -1,0 +1,93 @@
+'''
+Summary of run_switches_extended.py by class ratio and variant (-> figs/extended_table_*.tex, results/extended_summary.csv).
+
+usage:  python summarise_extended.py
+'''
+# author: Matt Clifford <matt.clifford@bristol.ac.uk>
+
+import os
+import numpy as np
+import pandas as pd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+rows = pd.read_parquet(os.path.join(HERE, 'results', 'switches_extended.parquet'))
+other = rows['other class share of sample']
+rows['rarer'] = np.minimum(other, 1 - other)
+rows['one-sided'] = rows['rarer'] < 0.01
+SCORE = 'fidelity, test set, local weights'
+ENDS, MIDDLE = [0, 1, 2, 17, 18, 19], [8, 9, 10, 11]
+rows['part'] = np.where(rows['where'] != 'line', 'test points',
+                        np.where(rows['index'].isin(ENDS), 'ends',
+                                 np.where(rows['index'].isin(MIDDLE), 'middle', 'between')))
+NAMES = {
+    'raw, around query (CIKM LIME)': r'raw & around the query & no',
+    'raw, around query, class weights (CLIME)': r'raw & around the query & yes',
+    'raw, from data': r'raw & from the data & no',
+    'raw, from data, class weights': r'raw & from the data & yes',
+    'bins, around query': r'bins & around the query & no',
+    'bins, around query, class weights': r'bins & around the query & yes',
+    'bins, from data (lime default)': r'bins & from the data & no',
+    'bins, from data, class weights': r'bins & from the data & yes',
+}
+unit = ['setting', 'dataset', 'family', 'seed', 'variant']
+
+
+def per_dataset(frame, column):
+    '''mean over query points, seeds and families within a dataset, one value per dataset'''
+    return frame.groupby(['setting', 'variant', 'dataset'])[column].mean()
+
+
+def cell(frame, column):
+    d = per_dataset(frame, column)
+    return d.groupby(['setting', 'variant']).mean()
+
+
+table = pd.DataFrame({
+    'ends': cell(rows[rows['part'] == 'ends'], SCORE),
+    'middle': cell(rows[rows['part'] == 'middle'], SCORE),
+    'test points': cell(rows[rows['part'] == 'test points'], SCORE),
+    'balanced, test points': cell(rows[rows['part'] == 'test points'], 'balanced fidelity, test set'),
+    'around query': cell(rows[rows['part'] == 'test points'], 'fidelity, sample around query'),
+    'one-sided, line': cell(rows[rows['where'] == 'line'], 'one-sided'),
+    'one-sided, test points': cell(rows[rows['part'] == 'test points'], 'one-sided'),
+    'rarer share': cell(rows, 'rarer'),
+    'own-bin share': cell(rows[rows['part'] == 'test points'], 'own-bin share'),
+})
+table.to_csv(os.path.join(HERE, 'results', 'extended_summary.csv'))
+pd.set_option('display.width', 250)
+for setting in ('balanced', 'imbalanced'):
+    t = table.loc[setting].loc[list(NAMES)]
+    print(setting, rows[rows['setting'] == setting][['dataset']].nunique().item(), 'datasets,',
+          rows[rows['setting'] == setting].groupby(unit[:4]).ngroups, 'fits')
+    print(t.round(3).to_string())
+    body = [NAMES[v] + ' & ' + ' & '.join(f'{t.loc[v, c]:.2f}' for c in
+            ('ends', 'middle', 'test points', 'around query', 'one-sided, line', 'own-bin share')) + r' \\'
+            for v in NAMES]
+    open(os.path.join(HERE, 'figs', f'extended_table_{setting}.tex'), 'w').write('\n'.join(body) + '\n')
+
+# how many datasets each comparison holds on, and by family
+pairs = [('ends', 'raw, around query, class weights (CLIME)', 'raw, around query (CIKM LIME)'),
+         ('ends', 'raw, from data', 'raw, around query (CIKM LIME)'),
+         ('ends', 'raw, from data', 'raw, around query, class weights (CLIME)'),
+         ('ends', 'bins, from data, class weights', 'bins, from data (lime default)'),
+         ('test points', 'bins, from data, class weights', 'bins, from data (lime default)'),
+         ('test points', 'raw, from data', 'bins, from data (lime default)'),
+         ('ends', 'bins, from data (lime default)', 'bins, from data (lime default)'),
+         ]
+for part, a, b in pairs[:-1]:
+    d = per_dataset(rows[rows['part'] == part], SCORE)
+    f = rows[rows['part'] == part].groupby(['setting', 'variant', 'family'])[SCORE].mean()
+    for setting in ('balanced', 'imbalanced'):
+        diff = d[setting][a] - d[setting][b]
+        fam = (f[setting][a] - f[setting][b])
+        print(f'{setting:10s} {part:11s} [{a}] minus [{b}]: {diff.mean():+.3f} +- {1.96*diff.std()/np.sqrt(len(diff)):.3f}, '
+              f'higher on {(diff > 0.005).sum()}, lower on {(diff < -0.005).sum()} of {len(diff)}; by family {fam.min():+.3f} to {fam.max():+.3f}')
+for setting in ('balanced', 'imbalanced'):
+    line = rows[(rows['where'] == 'line') & (rows['setting'] == setting)]
+    d = line.groupby(['variant', 'dataset', 'part'])[SCORE].mean().unstack('part')
+    gap = d['ends'] - d['middle']
+    for v in ('raw, around query (CIKM LIME)', 'bins, from data (lime default)', 'raw, from data'):
+        g = gap[v]
+        print(f'{setting:10s} ends minus middle [{v}]: {g.mean():+.3f}, ends higher on {(g > 0.005).sum()}, lower on {(g < -0.005).sum()} of {len(g)}')
+f = rows[rows['part'] == 'test points'].groupby(['setting', 'variant', 'family'])['own-bin share'].mean().unstack('family')
+print(f.loc[(slice(None), ['raw, around query (CIKM LIME)', 'bins, around query', 'bins, from data (lime default)']), :].round(2).to_string())
