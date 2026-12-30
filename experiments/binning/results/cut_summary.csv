@@ -1,0 +1,41 @@
+setting,design,arm,fidelity,fidelity_0,fidelity_1,balanced,auc
+balanced,"raw, around query",plain,0.7940366,0.73222893,0.76289946,0.7475642,0.8923171
+balanced,"raw, around query",class weights,0.83653957,0.8208666,0.8257976,0.82333213,0.9025887
+balanced,"raw, around query",matched cut,0.8303952,0.8070294,0.8191338,0.8130816,0.8923171
+balanced,"raw, around query",re-threshold,0.8228975,0.8282547,0.81137145,0.8198131,0.8923171
+balanced,"raw, around query",log-odds,0.8122712,0.76874447,0.7909898,0.7798671,0.884337
+balanced,"raw, from data",plain,0.83878946,0.7980655,0.8595761,0.82882077,0.9240904
+balanced,"raw, from data",class weights,0.8587472,0.83162093,0.86440384,0.8480124,0.92398465
+balanced,"raw, from data",matched cut,0.85788685,0.82976276,0.8643787,0.84707075,0.9240904
+balanced,"raw, from data",re-threshold,0.867537,0.86200535,0.86579764,0.86390156,0.9240904
+balanced,"raw, from data",log-odds,0.8401171,0.8029839,0.85906154,0.83102274,0.9226879
+balanced,"bins, around query",plain,0.6722424,0.631326,0.61232406,0.621825,0.7638609
+balanced,"bins, around query",class weights,0.6790998,0.70126903,0.6389118,0.67009044,0.7698303
+balanced,"bins, around query",matched cut,0.67473334,0.6978209,0.635392,0.6666064,0.7638609
+balanced,"bins, around query",re-threshold,0.6577098,0.706078,0.61826944,0.66217375,0.7638609
+balanced,"bins, around query",log-odds,0.6720637,0.64100826,0.61172515,0.6263667,0.7531803
+balanced,"bins, from data",plain,0.72243065,0.71194524,0.738543,0.72524405,0.814153
+balanced,"bins, from data",class weights,0.7388953,0.7407422,0.7435861,0.7421642,0.8150432
+balanced,"bins, from data",matched cut,0.73820555,0.7376715,0.7445849,0.74112827,0.814153
+balanced,"bins, from data",re-threshold,0.7429633,0.75438,0.73992604,0.747153,0.814153
+balanced,"bins, from data",log-odds,0.72117245,0.71367866,0.7343353,0.724007,0.81117785
+imbalanced,"raw, around query",plain,0.9720083,0.98435974,0.1430044,0.563074,0.87145823
+imbalanced,"raw, around query",class weights,0.9579379,0.96473205,0.45485243,0.70641994,0.885841
+imbalanced,"raw, around query",matched cut,0.9623557,0.97182274,0.4225534,0.6951677,0.87145823
+imbalanced,"raw, around query",re-threshold,0.9178345,0.9224888,0.6293723,0.76781666,0.87145823
+imbalanced,"raw, around query",log-odds,0.97244555,0.9850596,0.32785606,0.65612423,0.86022615
+imbalanced,"raw, from data",plain,0.970408,0.99361753,0.06871809,0.5307503,0.8961919
+imbalanced,"raw, from data",class weights,0.9608687,0.9667648,0.48927674,0.72529745,0.90505826
+imbalanced,"raw, from data",matched cut,0.95576066,0.96201134,0.4999138,0.72822654,0.8961919
+imbalanced,"raw, from data",re-threshold,0.9070017,0.9095351,0.69564044,0.79311836,0.8961919
+imbalanced,"raw, from data",log-odds,0.9692537,0.98548436,0.33689478,0.6606047,0.886471
+imbalanced,"bins, around query",plain,0.9540377,0.96669805,0.11318487,0.5377164,0.78982246
+imbalanced,"bins, around query",class weights,0.908539,0.91409457,0.32774264,0.6137421,0.7948574
+imbalanced,"bins, around query",matched cut,0.90156794,0.90683186,0.3362756,0.6141928,0.78982246
+imbalanced,"bins, around query",re-threshold,0.81423086,0.81534946,0.5462533,0.66429013,0.78982246
+imbalanced,"bins, around query",log-odds,0.9497606,0.9625412,0.12913033,0.5431882,0.771177
+imbalanced,"bins, from data",plain,0.9644054,0.9866217,0.07674875,0.5309433,0.8399176
+imbalanced,"bins, from data",class weights,0.9085619,0.9096477,0.47156128,0.68430823,0.84078515
+imbalanced,"bins, from data",matched cut,0.89954585,0.8995801,0.48167202,0.6841132,0.8399176
+imbalanced,"bins, from data",re-threshold,0.7849317,0.7775544,0.75903475,0.75008774,0.8399176
+imbalanced,"bins, from data",log-odds,0.9525707,0.969923,0.1629823,0.5647025,0.8216657

@@ -72,6 +72,7 @@ pairs = [('ends', 'raw, around query, class weights (CLIME)', 'raw, around query
          ('ends', 'bins, from data, class weights', 'bins, from data (lime default)'),
          ('test points', 'bins, from data, class weights', 'bins, from data (lime default)'),
          ('test points', 'raw, from data', 'bins, from data (lime default)'),
+         ('test points', 'raw, around query (CIKM LIME)', 'bins, from data (lime default)'),
          ('ends', 'bins, from data (lime default)', 'bins, from data (lime default)'),
          ]
 for part, a, b in pairs[:-1]:
@@ -113,3 +114,13 @@ two = both[both['setting'] == 'imbalanced']
 for label, mask in (('sample one-sided', two['one-sided']), ('sample holds both classes', ~two['one-sided'])):
     t = two[mask].groupby(['variant', 'dataset'])['balanced fidelity, model classes'].mean().groupby('variant').mean()
     print(label, {v: round(float(t[v]), 3) for v in NAMES if v in t.index})
+
+# agreement on the model's minority points by family, and how one-sidedness splits over models
+plain = ['raw, around query (CIKM LIME)', 'raw, from data', 'bins, from data (lime default)', 'bins, from data, class weights']
+f = two.groupby(['variant', 'family', 'dataset'])['fidelity, model class 1'].mean().groupby(['variant', 'family']).mean().unstack('family')
+print(f.loc[plain].round(2).to_string())
+models = rows[rows['setting'] == 'imbalanced'].groupby(['variant', 'dataset', 'family', 'seed'])['one-sided'].mean()
+for v in plain[:3]:
+    print(f'{v}: one-sided at every query for {100*(models[v] == 1).mean():.0f}% of models, at none for {100*(models[v] == 0).mean():.0f}%')
+single = rows[rows['setting'] == 'imbalanced'].groupby('variant')['rarer'].apply(lambda r: (r == 0).mean())
+print('sample exactly one class:', {v: round(float(single[v]), 3) for v in plain[:3]})

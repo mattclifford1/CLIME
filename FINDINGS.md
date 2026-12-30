@@ -1039,7 +1039,7 @@ with the model's own log-odds terms (the truth of Rahnama et al. 2024).
 - Shifting the log-odds by log 10 and log 100 cuts the probability explanation to 0.48 and 0.20 of its
   size (raw) or 0.56 and 0.29 (binned). The log-odds explanation does not move, binned or not.
 
-### Binning against the CIKM experiment (2026-12-19, replicated 2026-12-29)
+### Binning against the CIKM experiment (2026-12-19, replicated 2026-12-29, binned runs repeated 2026-12-30)
 
 `experiments/binning/`: the published CIKM protocol with the features (raw or quartile bins) and the
 sampling (around the query or from the data) switched separately, with and without class weights.
@@ -1048,16 +1048,24 @@ families, five seeds, 1,140 models, none failed. `run_switches.py` is the first 
 four configurations; three of its readings did not hold on the larger run. Notes in
 `../papers/LIME-binning`. Intervals are 1.96 standard errors over datasets.
 
+Until 2026-12-30 `Bins.sample` returned a tied value (a yes-or-no or mostly-zero feature) just above
+itself, in the next bin, so that feature had a zero coefficient whenever the query sat on the tied
+value (three quarters of Spambase's coefficients). Only the variants with bins sampled from the data
+were affected; they were rerun and the numbers below are from the rerun. The sampler now asserts every
+value lies in its bin. The lime package 0.2.0.1 has its own quirk there: it hands the model 0 for a
+tied value, which is wrong on standardised data; these runs keep the value.
+
 At 110:110:
 - CLIME is 0.054 ± 0.021 above LIME at the ends of the line, higher on 16 of 17 datasets.
 - A class mix that changes along the line belongs to sampling around the query (5% of line points
   one-sided, under 1% in one class). Sampled from the data no sample is one-sided.
 - Raw features sampled from the data are 0.059 ± 0.027 above LIME at the ends and level with CLIME
   (+0.004 ± 0.019); class weights on top add 0.02.
-- The lime package default (bins, sampled from the data): class weights move the score by 0.008 ± 0.008,
-  and fidelity is 0.67 at the ends and 0.61 in the middle, lower in the middle on 15 of 17 datasets.
-- Sampled from the data, raw features are 0.18 ± 0.03 above bins at test points, on all 17.
-- With the default, 77% of a coefficient's variation across test points is decided by its own
+- The lime package default (bins, sampled from the data): class weights move the score by 0.016 ± 0.013,
+  and fidelity is 0.74 at the ends and 0.69 in the middle, lower in the middle on 13 of 17 datasets.
+- Sampled from the data, raw features are 0.11 ± 0.04 above bins at test points, on 15 of 17. LIME
+  sampled around the query is 0.06 ± 0.04 above the default.
+- With the default, 84% of a coefficient's variation across test points is decided by its own
   feature's bin (50% with bins sampled around the query, 20% with raw features).
 
 At 200:20:
@@ -1065,12 +1073,12 @@ At 200:20:
   SVM most, logistic regression and gradient boosting least). With a balanced reference set it is
   still one-sided at 36 to 37% of query points against 48 to 50% (`run_reference_control.py`).
 - The published score is 0.95 to 0.98 for every unweighted variant and cannot see the failure: among
-  the test points the model calls minority, the default's surrogate agrees with the model on 4% and
+  the test points the model calls minority, the default's surrogate agrees with the model on 8% and
   LIME on 14%.
-- Class weights raise those to 36% and 46%. Fidelity averaged over the model's two classes rises by
-  0.113 ± 0.032 for the default (20 of 21 datasets, none lower) and 0.143 ± 0.018 for LIME (all 21).
-  The published score falls by 0.067 ± 0.023 for the default; CLIME is level with LIME on it
-  (+0.002 ± 0.021). At 110:110 the weights add 0.015 to the default.
+- Class weights raise those to 47% and 46%. Fidelity averaged over the model's two classes rises by
+  0.153 ± 0.027 for the default and 0.143 ± 0.018 for LIME, on all 21 datasets for both.
+  The published score falls by 0.055 ± 0.016 for the default; CLIME is level with LIME on it
+  (+0.002 ± 0.021). At 110:110 the weights add 0.017 to the default.
 - The class-wise scores leave out the 16% of query points whose model puts every test point in one
   class, and the default's sample is exactly one class at 20% of query points.
 
@@ -1078,6 +1086,24 @@ At 200:20:
 between bin means that Garreau and von Luxburg's linear result predicts. Fitted to the log-odds:
 cosine 0.99, size ratio 0.99, rank 0.95, unchanged by a shift of log 100. Against the model's own
 terms the rank is 0.78, so most of the "cost of binning" above is the truth measuring another quantity.
+
+`run_cut.py` (2026-12-30): the extension's matched-cut test on all four designs, same models and
+samples. The unweighted surrogate cut where it calls the weighted surrogate's share of its sample
+class 1 gets the whole of the weights' gain for the default at 200:20 (0.153 of 0.153, difference
+0.000 ± 0.009, AUC +0.001) and 0.132 of 0.143 for LIME; at 110:110, 0.036 of 0.043 for LIME. The cut
+with the best balanced accuracy on the sample adds 0.219 and 0.205 with the unweighted coefficients.
+The weighted coefficients have cosine 0.88 to 0.94 with the unweighted ones and are 1.6 to 2.2 times
+the size. A surrogate fitted to the log-odds and cut at zero adds 0.093 for LIME (0.31 on logistic
+regression, 0.22 on MLPs, at most 0.03 elsewhere) and 0.034 for the default.
+
+`run_additive.py` (2026-12-30): the default against an exact truth on models whose log-odds is a sum
+of one term per feature (logistic regression, boosted stumps, Gaussian naive Bayes; 570 models). The
+truth is each term's mean in the query's bin minus its mean in the other bins. Cosine with it, at
+110:110 and 200:20: fitted to the model's log-odds 0.99 and 0.99; to the probability 0.93 and 0.87;
+to the probability with class weights 0.93 and 0.80 (−0.062 ± 0.016 at 200:20, lower on 19 of 21
+datasets, higher on none); to the log-odds recovered from the clipped probability 0.95 and 0.92, the
+loss being naive Bayes (0.85 and 0.75), whose probabilities saturate. Rank correlation does not
+favour the log-odds on naive Bayes (0.73 against 0.82). Models with interactions are not covered.
 
 ## 5. Thread 3 — aLIMEgn
 

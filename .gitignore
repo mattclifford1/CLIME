@@ -148,3 +148,4 @@ experiments/cikm_extended/logs/
 
 # per-job cache of the binning switches run; results/switches_extended.parquet is the record
 experiments/binning/results/raw_extended/
+experiments/binning/results/raw_cut/

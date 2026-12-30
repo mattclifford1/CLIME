@@ -14,6 +14,7 @@ from scipy.stats import truncnorm
 from sklearn.linear_model import Ridge
 import clime
 from clime.data.utils import costs
+from clime.models.logit_regression import logits
 from clime.evaluation import key_points as kp
 from clime.evaluation import faithfulness as fa
 
@@ -67,14 +68,17 @@ class Bins:
             f = self.freq[j]/self.freq[j].sum()
             b = rng.choice(4, size=n, p=f)
             m, s, lo, hi = self.mean[j, b], self.sd[j, b], self.lo[j, b], self.hi[j, b]
-            hi = np.maximum(hi, lo + 1e-9)
-            X[:, j] = truncnorm.rvs((lo - m)/s, (hi - m)/s, loc=m, scale=s, random_state=rng)
+            flat, hi = hi <= lo, np.maximum(hi, lo + 1e-9)
+            # a bin of one tied value returns it exactly, so the value keeps its bin
+            X[:, j] = np.where(flat, lo, truncnorm.rvs((lo - m)/s, (hi - m)/s, loc=m, scale=s, random_state=rng))
+            assert (np.searchsorted(self.edges[j], X[:, j]) == b).all(), 'a sampled value left its bin'
         return X
 
 
 class Variant:
     '''LIME with the representation (raw or bins) and the sampling (around the query or from the data) chosen separately'''
-    def __init__(self, clf, q, test_data, bins, binned, around_query, class_weights, samples=10000):
+    def __init__(self, clf, q, test_data, bins, binned, around_query, class_weights, samples=10000, log_odds=False):
+        '''log_odds: fit the log-odds, from the clipped probability (True) or from a function of X'''
         self.q, self.bins, self.binned = np.asarray(q, float), bins, binned
         Xd = test_data['X']
         if around_query:
@@ -93,7 +97,9 @@ class Variant:
         if class_weights:
             cw = costs.weight_based_on_class_imbalance({'X': Xs, 'y': clf.predict(Xs)})
             w = w*np.dot(np.round(p), cw.T)
-        self.surrogate_model = Ridge(alpha=1, fit_intercept=True).fit(Z, p, sample_weight=w)
+        self.sample, self.cut = Xs, 0.0 if log_odds else 0.5
+        target = p if not log_odds else log_odds(Xs) if callable(log_odds) else logits(p[:, 1])
+        self.surrogate_model = Ridge(alpha=1, fit_intercept=True).fit(Z, target, sample_weight=w)
 
     def represent(self, X):
         return (self.bins.code(X) == self.q_code).astype(float) if self.binned else np.atleast_2d(X)
@@ -101,8 +107,13 @@ class Variant:
     def predict_proba(self, X):
         return np.clip(self.surrogate_model.predict(self.represent(X)), 0, 1)
 
+    def score(self, X):
+        '''the surrogate's unclipped estimate of P(class 1), or of its log-odds'''
+        s = self.surrogate_model.predict(self.represent(X))
+        return s if s.ndim == 1 else s[:, 1]
+
     def predict(self, X):
-        return np.heaviside(self.surrogate_model.predict(self.represent(X))[:, 1] - 0.5, 1).astype(np.int64)
+        return (self.score(X) >= self.cut).astype(np.int64)
 
     def get_explanation(self):
         return np.atleast_2d(self.surrogate_model.coef_)[-1, :]
